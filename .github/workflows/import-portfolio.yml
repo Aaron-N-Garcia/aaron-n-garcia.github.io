@@ -41,6 +41,15 @@ jobs:
             curl --fail --silent --show-error --location --retry 2 --max-time 30 \
               --output "$filename" "$source_url/$source_filename"
           done < "$RUNNER_TEMP/portfolio-sha256"
+          python3 - <<'PYTHON'
+          import re
+          from pathlib import Path
+
+          index = Path("index.html")
+          html = index.read_text(encoding="utf-8")
+          html = re.sub(r'<script>\(function\(\)\{function c\(\)\{var b=a\.contentDocument[^\n]*?__CF\$cv\$?params[^\n]*?</script>(?=</body></html>)', '', html)
+          index.write_text(html, encoding="utf-8")
+          PYTHON
           sha256sum --check "$RUNNER_TEMP/portfolio-sha256"
           python3 - <<'PYTHON'
           from pathlib import Path
